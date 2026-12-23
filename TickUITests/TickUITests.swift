@@ -276,12 +276,23 @@ final class TickUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Delete UI Project"].waitForExistence(timeout: 5))
         app.staticTexts["Delete UI Project"].tap()
 
+        let summary = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Delete UI Project,")
+        ).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertTrue(summary.label.contains("total recorded, 1 session,"))
+
         let projectSessionRowText = app.staticTexts[sessionTitle]
         reveal(projectSessionRowText, in: app)
         XCTAssertTrue(projectSessionRowText.waitForExistence(timeout: 5))
 
         let projectSessionRow = app.cells.containing(.staticText, identifier: sessionTitle).firstMatch
         XCTAssertTrue(projectSessionRow.waitForExistence(timeout: 5))
+        // A partially visible row can send its swipe to the floating tab bar.
+        if projectSessionRow.frame.maxY > tabBar.frame.minY {
+            app.swipeUp()
+        }
+        XCTAssertTrue(projectSessionRow.waitUntilHittable(timeout: 5))
         projectSessionRow.swipeLeft()
         let deleteButton = app.buttons["Delete"]
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 5))
@@ -300,6 +311,7 @@ final class TickUITests: XCTestCase {
         confirmation.buttons["Cancel"].tap()
         XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
         XCTAssertTrue(projectSessionRowText.exists)
+        XCTAssertTrue(summary.label.contains("total recorded, 1 session,"))
 
         projectSessionRow.swipeLeft()
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 5))
@@ -309,6 +321,7 @@ final class TickUITests: XCTestCase {
 
         XCTAssertTrue(projectSessionRowText.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["No Ticks yet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(summary.label.contains("total recorded, 0 sessions,"))
     }
 
     func testTodaySessionSwipeDeleteRequiresConfirmation() throws {

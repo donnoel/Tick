@@ -12,6 +12,7 @@ struct ProjectDetailView: View {
 
     var body: some View {
         let currentProject = viewModel.project(for: project.id) ?? project
+        let projectSessions = viewModel.sessions(for: currentProject.id)
         let projectAccent = TickProjectAccent.color(for: currentProject.id, among: viewModel.projects.map(\.id))
 
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
@@ -20,6 +21,7 @@ struct ProjectDetailView: View {
                     ProjectSummaryCard(
                         project: currentProject,
                         duration: viewModel.totalDuration(for: currentProject.id, at: timeline.date),
+                        sessionCount: projectSessions.count,
                         color: projectAccent
                     )
                 }
@@ -35,7 +37,7 @@ struct ProjectDetailView: View {
 
                 voiceMemosSection(for: currentProject)
 
-                sessionsSection(for: currentProject, at: timeline.date, accent: projectAccent)
+                sessionsSection(for: currentProject, sessions: projectSessions, at: timeline.date, accent: projectAccent)
             }
             .tickScreenBackground()
         }
@@ -185,9 +187,13 @@ struct ProjectDetailView: View {
     }
     }
 
-    private func sessionsSection(for currentProject: TickProject, at date: Date, accent: Color) -> some View {
+    private func sessionsSection(
+        for currentProject: TickProject,
+        sessions projectSessions: [TimeSession],
+        at date: Date,
+        accent: Color
+    ) -> some View {
     Section("Sessions") {
-        let projectSessions = viewModel.sessions(for: currentProject.id)
         let fallbackTitles = SessionFallbackTitleProvider.untitledSessionTitles(for: projectSessions)
         if projectSessions.isEmpty {
             ContentUnavailableView(
@@ -369,7 +375,12 @@ struct ProjectDetailView: View {
 private struct ProjectSummaryCard: View {
     let project: TickProject
     let duration: TimeInterval
+    let sessionCount: Int
     let color: Color
+
+    private var sessionCountText: String {
+        "\(sessionCount.formatted()) \(sessionCount == 1 ? "session" : "sessions")"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -392,7 +403,7 @@ private struct ProjectSummaryCard: View {
                 .minimumScaleFactor(0.75)
                 .lineLimit(1)
 
-            Text("Total recorded")
+            Text("Total recorded · \(sessionCountText)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -400,7 +411,7 @@ private struct ProjectSummaryCard: View {
         .padding(16)
         .tickCard(tint: color)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(project.name), \(TickDurationFormatter.shortString(from: duration)) total recorded, created \(project.createdAt.formatted(date: .abbreviated, time: .omitted))")
+        .accessibilityLabel("\(project.name), \(TickDurationFormatter.shortString(from: duration)) total recorded, \(sessionCountText), created \(project.createdAt.formatted(date: .abbreviated, time: .omitted))")
     }
 }
 
