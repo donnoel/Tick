@@ -86,6 +86,7 @@ struct ProjectsView: View {
                     Section {
                         VStack(spacing: 12) {
                             TotalSpacesFooter(
+                                spaceCount: projectIDs.count,
                                 totalDuration: totalSpacesDuration(durationsByProjectID: durationsByProjectID),
                                 sessionCount: viewModel.sessions.count
                             )
@@ -533,6 +534,7 @@ private struct ProjectRowView: View {
 }
 
 private struct TotalSpacesFooter: View {
+    let spaceCount: Int
     let totalDuration: TimeInterval
     let sessionCount: Int
 
@@ -542,7 +544,13 @@ private struct TotalSpacesFooter: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            TickProjectBadge(color: TickPalette.primaryAction, systemImage: "sum")
+            Text(spaceCount, format: .number)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(TickPalette.primaryAction)
+                .fixedSize()
+                .padding(5)
+                .frame(minWidth: 34, minHeight: 34)
+                .background(TickPalette.primaryAction.opacity(0.18), in: Capsule())
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
@@ -561,7 +569,7 @@ private struct TotalSpacesFooter: View {
         .padding(16)
         .tickCard(tint: TickPalette.primaryAction, isHighlighted: true)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Total Spaces, all recorded time, \(TickDurationFormatter.shortString(from: totalDuration)), \(sessionCountText)")
+        .accessibilityLabel("Total Spaces, \(spaceCount), all recorded time, \(TickDurationFormatter.shortString(from: totalDuration)), \(sessionCountText)")
     }
 
     private var title: some View {

@@ -560,7 +560,7 @@ final class TickUITests: XCTestCase {
         tab(named: "Spaces", in: app).tap()
 
         let footer = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@", "Total Spaces, all recorded time, 1h 30m, 3 sessions")
+            NSPredicate(format: "label == %@", "Total Spaces, 3, all recorded time, 1h 30m, 3 sessions")
         ).firstMatch
         reveal(footer, in: app)
         XCTAssertTrue(footer.waitForExistence(timeout: 5))
