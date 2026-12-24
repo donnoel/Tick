@@ -85,7 +85,10 @@ struct ProjectsView: View {
                 if !viewModel.projects.isEmpty {
                     Section {
                         VStack(spacing: 12) {
-                            TotalSpacesFooter(totalDuration: totalSpacesDuration(durationsByProjectID: durationsByProjectID))
+                            TotalSpacesFooter(
+                                totalDuration: totalSpacesDuration(durationsByProjectID: durationsByProjectID),
+                                sessionCount: viewModel.sessions.count
+                            )
 
                             if let startedAt = viewModel.spacesStartedAt {
                                 Text("Since \(startedAt.formatted(.dateTime.month(.wide).year()))")
@@ -531,32 +534,56 @@ private struct ProjectRowView: View {
 
 private struct TotalSpacesFooter: View {
     let totalDuration: TimeInterval
+    let sessionCount: Int
+
+    private var sessionCountText: String {
+        "\(sessionCount.formatted()) \(sessionCount == 1 ? "session" : "sessions")"
+    }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(spacing: 12) {
             TickProjectBadge(color: TickPalette.primaryAction, systemImage: "sum")
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Total Spaces")
-                    .font(.headline)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    title
+                    Spacer(minLength: 12)
+                    totals(alignment: .trailing)
+                }
 
-                Text("All recorded time")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    title
+                    totals(alignment: .leading)
+                }
             }
-
-            Spacer()
-
-            Text(TickDurationFormatter.shortString(from: totalDuration))
-                .font(.title3.weight(.semibold).monospacedDigit())
-                .foregroundStyle(TickPalette.primaryAction)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .tickCard(tint: TickPalette.primaryAction, isHighlighted: true)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Total Spaces, all recorded time, \(TickDurationFormatter.shortString(from: totalDuration))")
+        .accessibilityLabel("Total Spaces, all recorded time, \(TickDurationFormatter.shortString(from: totalDuration)), \(sessionCountText)")
+    }
+
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Total Spaces")
+                .font(.headline)
+
+            Text("All recorded time")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func totals(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            Text(TickDurationFormatter.shortString(from: totalDuration))
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(TickPalette.primaryAction)
+
+            Text(sessionCountText)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
     }
 }

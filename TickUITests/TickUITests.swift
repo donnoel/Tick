@@ -553,6 +553,19 @@ final class TickUITests: XCTestCase {
         XCTAssertEqual(totals.element(boundBy: 0).label, totals.element(boundBy: 1).label)
     }
 
+    func testSpacesFooterShowsRecordedTimeAndSessionCountAcrossSpaces() throws {
+        continueAfterFailure = false
+        let app = launchResetApp(fixture: .summaryReport)
+        tab(named: "Spaces", in: app).tap()
+
+        let footer = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Total Spaces, all recorded time, 1h 30m, 3 sessions")
+        ).firstMatch
+        reveal(footer, in: app)
+        XCTAssertTrue(footer.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["projects.sinceDate"].waitForExistence(timeout: 5))
+    }
+
     func testSummarySpaceOpensDetailedShareableReport() throws {
         continueAfterFailure = false
         let app = launchResetApp(fixture: .summaryReport)
