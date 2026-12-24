@@ -288,16 +288,19 @@ final class TickUITests: XCTestCase {
 
         let projectSessionRow = app.cells.containing(.staticText, identifier: sessionTitle).firstMatch
         XCTAssertTrue(projectSessionRow.waitForExistence(timeout: 5))
-        // A partially visible row can send its swipe to the floating tab bar.
-        if projectSessionRow.frame.maxY > tabBar.frame.minY {
-            app.swipeUp()
+        func requestSessionDeletion() {
+            // Cancel can reset the scroll position and put the row behind the tab bar again.
+            if projectSessionRow.frame.maxY > tabBar.frame.minY {
+                app.swipeUp()
+            }
+            XCTAssertTrue(projectSessionRow.waitUntilHittable(timeout: 5))
+            projectSessionRow.swipeLeft()
+            let deleteButton = app.buttons["Delete"]
+            XCTAssertTrue(deleteButton.waitForExistence(timeout: 5))
+            deleteButton.tap()
         }
-        XCTAssertTrue(projectSessionRow.waitUntilHittable(timeout: 5))
-        projectSessionRow.swipeLeft()
-        let deleteButton = app.buttons["Delete"]
-        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5))
-        deleteButton.tap()
 
+        requestSessionDeletion()
         let confirmation = app.alerts["Delete Tick?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", sessionTitle)).firstMatch.exists)
@@ -313,9 +316,7 @@ final class TickUITests: XCTestCase {
         XCTAssertTrue(projectSessionRowText.exists)
         XCTAssertTrue(summary.label.contains("total recorded, 1 session,"))
 
-        projectSessionRow.swipeLeft()
-        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5))
-        deleteButton.tap()
+        requestSessionDeletion()
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         confirmation.buttons["Delete Tick"].tap()
 
@@ -667,6 +668,9 @@ final class TickUITests: XCTestCase {
         manualSaveButton.tap()
 
         XCTAssertTrue(manualTitleField.waitForNonExistence(timeout: 5))
+        let earlierToday = app.buttons["today.earlierToday.toggle"]
+        XCTAssertTrue(earlierToday.waitForExistence(timeout: 5))
+        earlierToday.tap()
         XCTAssertTrue(app.staticTexts[sessionTitle].waitForExistence(timeout: 5))
     }
 
