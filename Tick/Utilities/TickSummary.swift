@@ -69,7 +69,7 @@ nonisolated enum SummaryPeriod: String, CaseIterable, Identifiable {
             return calendar.dateInterval(of: .day, for: date) ?? DateInterval(start: date, duration: 0)
         case .week:
             var workWeekCalendar = calendar
-            workWeekCalendar.firstWeekday = 2 // Monday, regardless of the device's regional setting.
+            workWeekCalendar.firstWeekday = 1 // Sunday, regardless of the device's regional setting.
             return workWeekCalendar.dateInterval(of: .weekOfYear, for: date) ?? DateInterval(start: date, duration: 0)
         case .month:
             return calendar.dateInterval(of: .month, for: date) ?? DateInterval(start: date, duration: 0)
